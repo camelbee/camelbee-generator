@@ -1,0 +1,110 @@
+openapi: 3.0.1
+info:
+  title: CamelBee Generator API
+  description: Generates Apache Camel microservices from the CamelBee archetype and returns them as a ZIP file
+  version: 1.0.0
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+servers:
+  - url: "http://localhost:8090/api"
+paths:
+  /project/generate:
+    post:
+      summary: Generate a new project from the CamelBee archetype and download it as a ZIP file
+      operationId: generateProject
+      tags:
+        - Project Generation
+      requestBody:
+        description: Project generation request
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+      responses:
+        '200':
+          description: Successfully generated project ZIP file
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: Generator busy, retry later
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+
+    ProjectRequest:
+      type: object
+      required:
+        - groupId
+        - artifactId
+      properties:
+        framework:
+          type: string
+          enum: ["QUARKUS", "SPRINGBOOT"]
+        camelbeeVersion:
+          type: string
+          description: "Archetype version to generate from. Defaults to the generator's default version."
+        groupId:
+          type: string
+        artifactId:
+          type: string
+        version:
+          type: string
+        serviceName:
+          type: string
+        packageName:
+          type: string
+        interfaces:
+          type: string
+          description: "Comma-separated inbound technologies, e.g. 'REST,KAFKA'."
+        interfacesDetails:
+          type: string
+          description: "One entry per interface (same order); use '-' to combine options, e.g. 'JSON-XML,AVRO'."
+        interfacesOperations:
+          type: string
+          description: "One entry per interface (same order); operation codes joined with '-', e.g. 'LSO-CRO-GEO,CRO'."
+        backends:
+          type: string
+          description: "Comma-separated outbound technologies, e.g. 'SQL,MOCK'."
+        backendsDetails:
+          type: string
+          description: "One entry per backend (same order), e.g. 'POSTGRESQL,MOCK'."
+        backendsOperations:
+          type: string
+          description: "One entry per backend (same order), e.g. 'LSO-CRO-GEO,CRO'."
+        aiTools:
+          type: string
+          description: "Which AI-assistant integration files to ship. Accepts 'all', 'none', or a comma-separated subset of: claude, cursor, codex, opencode, copilot."
+        pipelines:
+          type: string
+          description: "Which CI/CD pipeline files to ship. Accepts 'none' (default), 'all', or a comma-separated subset of: github, gitlab, jenkins, azure."
+        deployment:
+          type: string
+          description: "Which deployment manifests to ship. Accepts 'none' (default), 'kubernetes', or 'all'."

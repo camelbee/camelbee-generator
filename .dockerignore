@@ -1,0 +1,7 @@
+target/
+**/node_modules/
+src/main/webapp/dist/
+src/main/webapp/e2e/
+.git/
+.idea/
+*.iml

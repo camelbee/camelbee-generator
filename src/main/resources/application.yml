@@ -1,0 +1,98 @@
+#
+# CamelBee Generator
+#
+camelbee-generator:
+  # Command used to run Maven. Split on whitespace, so extra arguments are allowed,
+  # e.g. "mvn -s /deployments/.m2/settings.xml" (the Docker image sets this).
+  maven-command: ${CAMELBEE_GENERATOR_MAVEN_COMMAND:mvn}
+  # Scratch space for generation runs. Each request gets its own sub-directory,
+  # which is deleted when the request finishes.
+  workspace-dir: ${CAMELBEE_GENERATOR_WORKSPACE_DIR:${java.io.tmpdir}/camelbee-generator}
+  archetype:
+    # Version used when a request does not set camelbeeVersion.
+    default-version: ${CAMELBEE_GENERATOR_DEFAULT_VERSION:4.2.0}
+    # Versions callers may request. Each must be resolvable by Maven: installed in the
+    # local repository (mvn install in camelbee-archetype) or available from a remote one.
+    supported-versions: ${CAMELBEE_GENERATOR_SUPPORTED_VERSIONS:4.2.0}
+    # Each generation forks a Maven JVM that peaks at roughly 800 MB RSS.
+    # Raise this on hosts with enough memory.
+    max-concurrent: ${CAMELBEE_GENERATOR_MAX_CONCURRENT:2}
+    # How long a request waits for a free slot before the generator answers 503.
+    acquire-timeout-seconds: ${CAMELBEE_GENERATOR_ACQUIRE_TIMEOUT_SECONDS:60}
+    # Hard limit for a single Maven run.
+    timeout-minutes: ${CAMELBEE_GENERATOR_TIMEOUT_MINUTES:10}
+
+#
+# CamelBee Specific Configurations (the generator is itself a CamelBee microservice;
+# enable these to watch it in the CamelBee debugger UI at /camelbee/)
+#
+camelbee:
+  notifier-enabled: ${CAMELBEE_NOTIFIER_ENABLED:false}
+  route-configurer-enabled: ${CAMELBEE_ROUTE_CONFIGURER_ENABLED:true}
+  context-enabled: ${CAMELBEE_CONTEXT_ENABLED:false}
+  tracer-enabled: ${CAMELBEE_TRACER_ENABLED:false}
+  tracer-max-idle-time: ${CAMELBEE_TRACER_MAX_IDLE_TIME:60000}
+  tracer-max-messages-count: ${CAMELBEE_TRACER_MAX_MESSAGES_COUNT:10000}
+  logging-enabled: ${CAMELBEE_LOGGING_ENABLED:false}
+
+#
+# Quarkus
+#
+quarkus:
+  native:
+    resources:
+      includes:
+        - "openapi/**"
+  devservices:
+    enabled: false
+  banner:
+    enabled: false
+  http:
+    port: ${PORT:8090}
+    cors:
+      enabled: true
+      origins: ${CAMELBEE_GENERATOR_CORS_ORIGINS:http://localhost:3000,http://localhost:8090}
+      methods: GET,POST,OPTIONS
+      headers: "*"
+      exposed-headers: Content-Disposition
+      access-control-max-age: 24H
+    limits:
+      max-body-size: 1M
+    idle-timeout: 15m
+    read-timeout: 15m
+  smallrye-health:
+    root-path: /health
+  index-dependency:
+    camelbeecore:
+      group-id: io.camelbee
+      artifact-id: camelbee-quarkus-core
+  jackson:
+    fail-on-unknown-properties: false
+    serialization-inclusion: non-null
+  log:
+    # Plain-text console logs by default; set LOG_JSON=true for structured JSON logs.
+    json:
+      console:
+        enable: ${LOG_JSON:false}
+    level: ${LOG_LEVEL:INFO}
+    category:
+      "io.camelbee":
+        level: ${LOG_LEVEL_CAMELBEE:INFO}
+      "org.apache.camel":
+        level: ${LOG_LEVEL_CAMEL:WARN}
+
+camel:
+  context:
+    name: camelbee-generator
+  threads:
+    virtual:
+      enabled: true
+
+# TEST
+"%test":
+  quarkus:
+    camel:
+      routes-discovery:
+        enabled: false
+    http:
+      test-port: 0

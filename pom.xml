@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- The generator is itself a CamelBee microservice (Quarkus + Apache Camel). -->
+  <parent>
+    <groupId>io.camelbee</groupId>
+    <artifactId>camelbee-quarkus-starter</artifactId>
+    <version>4.2.0</version>
+  </parent>
+
+  <groupId>io.camelbee</groupId>
+  <artifactId>camelbee-generator</artifactId>
+  <version>4.2.0</version>
+  <packaging>jar</packaging>
+
+  <name>camelbee-generator</name>
+  <description>Self-hosted web UI, REST API and MCP server that generates Apache Camel microservices from the CamelBee archetype</description>
+  <url>https://github.com/camelbee/camelbee-generator</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <scm>
+    <url>https://github.com/camelbee/camelbee-generator</url>
+    <connection>scm:git:https://github.com/camelbee/camelbee-generator.git</connection>
+  </scm>
+
+  <properties>
+    <!-- Set -Dskip.ui=true to build the backend only (no Node/npm download, no UI tests). -->
+    <skip.ui>false</skip.ui>
+    <!-- UI unit tests (vitest); also skipped by -DskipTests or -Dskip.ui=true -->
+    <skip.ui.tests>false</skip.ui.tests>
+  </properties>
+
+  <dependencies>
+
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-jackson</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-platform-http</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.apache.camel.quarkus</groupId>
+      <artifactId>camel-quarkus-rest-openapi</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-compress</artifactId>
+    </dependency>
+
+    <!-- MCP Server (Model Context Protocol) at /mcp -->
+    <dependency>
+      <groupId>io.quarkiverse.mcp</groupId>
+      <artifactId>quarkus-mcp-server-http</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>io.quarkiverse.mcp</groupId>
+      <artifactId>quarkus-mcp-server-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+  </dependencies>
+
+  <build>
+    <plugins>
+
+      <!-- Generates the API model (ProjectRequest, Error) from the OpenAPI spec -->
+      <plugin>
+        <groupId>org.openapitools</groupId>
+        <artifactId>openapi-generator-maven-plugin</artifactId>
+        <version>${openapi-generator-maven-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>generate-rest-sources-api</id>
+            <goals>
+              <goal>generate</goal>
+            </goals>
+            <configuration>
+              <output>${project.build.directory}/generated-sources/openapi</output>
+              <inputSpec>${project.basedir}/src/main/resources/openapi/generator-api.yaml</inputSpec>
+              <generatorName>jaxrs-spec</generatorName>
+              <generateApis>false</generateApis>
+              <modelPackage>io.camelbee.generator.model.api.json</modelPackage>
+              <configOptions>
+                <skipDefaultInterface>true</skipDefaultInterface>
+                <useBeanValidation>true</useBeanValidation>
+                <sourceFolder>src/main/java</sourceFolder>
+                <interfaceOnly>true</interfaceOnly>
+                <singleContentTypes>true</singleContentTypes>
+                <useTags>true</useTags>
+                <oas3>true</oas3>
+                <useSwaggerAnnotations>false</useSwaggerAnnotations>
+                <useJakartaEe>true</useJakartaEe>
+                <dateLibrary>java8</dateLibrary>
+              </configOptions>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Builds the React UI (src/main/webapp) with a project-local Node -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>2.0.1</version>
+        <configuration>
+          <workingDirectory>${project.basedir}/src/main/webapp</workingDirectory>
+          <installDirectory>${project.build.directory}/node</installDirectory>
+          <skip>${skip.ui}</skip>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-npm</id>
+            <goals>
+              <goal>install-node-and-npm</goal>
+            </goals>
+            <configuration>
+              <nodeVersion>v22.12.0</nodeVersion>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-ci</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <configuration>
+              <arguments>ci</arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-test</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <configuration>
+              <arguments>run test</arguments>
+              <skip>${skip.ui.tests}</skip>
+            </configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <configuration>
+              <arguments>run build</arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Serves the built UI from the application root (/) -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-ui-build</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <skip>${skip.ui}</skip>
+              <outputDirectory>${project.build.directory}/classes/META-INF/resources</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/src/main/webapp/dist</directory>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>skip-ui</id>
+      <activation>
+        <property>
+          <name>skip.ui</name>
+          <value>true</value>
+        </property>
+      </activation>
+      <properties>
+        <skip.ui.tests>true</skip.ui.tests>
+      </properties>
+    </profile>
+    <profile>
+      <id>skip-tests</id>
+      <activation>
+        <property>
+          <name>skipTests</name>
+        </property>
+      </activation>
+      <properties>
+        <skip.ui.tests>true</skip.ui.tests>
+      </properties>
+    </profile>
+  </profiles>
+
+</project>

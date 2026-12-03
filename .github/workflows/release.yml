@@ -1,0 +1,125 @@
+name: release
+
+# Publishes camelbee/camelbee-generator to Docker Hub when a version tag is pushed:
+#
+#   git tag v4.2.0 && git push origin v4.2.0
+#
+# The image is built from the camelbee-archetype tag with the same name (v4.2.0), so tag the
+# archetype first. Tags pushed: 4.2.0, 4.2 and latest, for linux/amd64 and linux/arm64.
+#
+# Repository secrets required: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (a Docker Hub access token
+# with Read & Write scope on the camelbee namespace).
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, without the v (e.g. 4.2.0). Builds from camelbee-archetype tag v<version>.'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: camelbee/camelbee-generator
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: v
+        run: |
+          VERSION="${{ github.event.inputs.version }}"
+          [ -z "$VERSION" ] && VERSION="${GITHUB_REF_NAME#v}"
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "Bad version: $VERSION"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "minor=${VERSION%.*}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: pom.xml version matches the tag
+        run: |
+          POM_VERSION=$(mvn -q -ntp help:evaluate -Dexpression=project.version -DforceStdout)
+          [ "$POM_VERSION" = "${{ steps.v.outputs.version }}" ] || { echo "pom.xml version $POM_VERSION does not match ${{ steps.v.outputs.version }}"; exit 1; }
+
+      # The integration tests run real generations, so they need the archetype release installed.
+      - name: Install camelbee-archetype v${{ steps.v.outputs.version }}
+        run: |
+          git clone --depth 1 --branch "v${{ steps.v.outputs.version }}" https://github.com/camelbee/camelbee-archetype.git /tmp/archetype
+          mvn -B -ntp -f /tmp/archetype/pom.xml install -DskipTests -Darchetype.test.skip=true
+
+      - name: Unit, UI and integration tests
+        run: mvn -B -ntp verify
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      # Build the native-architecture image first and smoke-test it before anything is pushed.
+      - name: Build (amd64, for testing)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: camelbee-generator:test
+          build-args: |
+            ARCHETYPE_REF=v${{ steps.v.outputs.version }}
+            ARCHETYPE_VERSION=${{ steps.v.outputs.version }}
+          cache-to: type=gha,mode=max
+          cache-from: type=gha
+
+      # Offline check: the image must generate with no network at all (the black-box tests below
+      # need a published port, so they cannot cover this).
+      - name: Offline smoke test
+        run: |
+          docker run -d --name generator --network none camelbee-generator:test
+          for i in $(seq 1 60); do
+            docker exec generator wget -q -O /dev/null http://localhost:8090/health && break
+            sleep 2
+          done
+          docker exec generator sh -c '
+            set -e
+            for fw in QUARKUS SPRINGBOOT; do
+              wget -q -O /tmp/$fw.zip --header "Content-Type: application/json" \
+                --post-data "{\"groupId\":\"com.example\",\"artifactId\":\"svc\",\"framework\":\"$fw\",\"interfaces\":\"REST\",\"interfacesDetails\":\"JSON\",\"interfacesOperations\":\"CRO\",\"backends\":\"MOCK\",\"backendsDetails\":\"MOCK\",\"backendsOperations\":\"CRO\"}" \
+                http://localhost:8090/api/project/generate
+              test "$(wc -c < /tmp/$fw.zip)" -gt 10000
+              echo "$fw OK"
+            done'
+
+      - name: Black-box tests against the image
+        run: mvn -B -ntp verify -Pblack-box-test -Dskip.ui=true -Dbbtest.image=camelbee-generator:test
+
+      - name: Container logs
+        if: failure()
+        run: docker logs generator || true
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push (amd64 + arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: true
+          sbom: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.v.outputs.version }}
+            ${{ env.IMAGE }}:${{ steps.v.outputs.minor }}
+            ${{ env.IMAGE }}:latest
+          build-args: |
+            ARCHETYPE_REF=v${{ steps.v.outputs.version }}
+            ARCHETYPE_VERSION=${{ steps.v.outputs.version }}
+          cache-from: type=gha

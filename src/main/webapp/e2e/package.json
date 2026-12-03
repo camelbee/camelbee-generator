@@ -1,0 +1,14 @@
+{
+  "name": "camelbee-generator-ui-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Standalone Playwright smoke tests for the generator UI. Kept separate from the webapp build so 'mvn clean compile' (vitest only) is unaffected.",
+  "scripts": {
+    "setup": "playwright install chromium",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1"
+  }
+}

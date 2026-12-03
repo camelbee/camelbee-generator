@@ -1,0 +1,22 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+.DS_Store
+
+# Local env files
+.env
+.env.*
+
+# Written by the camelbee parent pom on every build
+dependencies.list

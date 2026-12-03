@@ -1,0 +1,21 @@
+# Run the generator:   docker compose up
+# Then open http://localhost:8090 (UI), POST http://localhost:8090/api/project/generate (REST)
+# or point an MCP client at http://localhost:8090/mcp.
+services:
+  camelbee-generator:
+    image: camelbee/camelbee-generator:4.2.0
+    # To build the image from this checkout instead of pulling it, uncomment and run
+    # `docker compose up --build`. additional_contexts builds against a local archetype checkout.
+    # build:
+    #   context: .
+    #   additional_contexts:
+    #     archetype: ../camelbee-archetype
+    ports:
+      - "8090:8090"
+    environment:
+      CAMELBEE_GENERATOR_MAX_CONCURRENT: "2"
+    deploy:
+      resources:
+        limits:
+          memory: 3584M
+    restart: unless-stopped
