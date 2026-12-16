@@ -197,9 +197,9 @@ public class McpTools {
           + "For 'REST': 'JSON' or 'JSON-XML' or 'OAUTH_K-JSON-XML-AVRO-PROTO'. "
           + "For 'REST,SOAP,KAFKA': 'JSON,SOAP,AVRO'. "
           + "For 'REST,SQL,FILE': 'OAUTH_K-JSON-XML,POSTGRESQL-JSON,JSON-XML-CSVJ'. "
-          + "For all interfaces: "
-          + "'OAUTH_K-AVRO-JSON-PROTO-XML,SOAP,AVRO-JSON-PROTO-XML,JSON,POSTGRESQL-AVRO-JSON,POSTGRESQL-JSON,XML,AVRO,OAUTH_K-GRAPHQL,OAUTH_K-MCP,XML,GRPC,"
-          + "JSON,JSON,JSON,JSON,JSON,JSON,JSON'"
+          + "For all 21 interfaces, in the order of the COMPLETE EXAMPLE: "
+          + "'OAUTH_K-JSON-XML,SOAP,JSON-XML,JSON-XML,JSON-XML,JSON,POSTGRESQL-JSON,POSTGRESQL-JSON,JSON,AVRO,OAUTH_K-GRAPHQL,"
+          + "OAUTH_K-MCP,XML,GRPC,JSON,JSON,JSON,JSON,JSON,JSON,JSON'"
       ) String interfacesDetails,
       @ToolArg(description = "Comma-separated operations per interface (same order as interfaces). "
           + "Use '-' to combine multiple operations for one interface. "
@@ -273,7 +273,9 @@ public class McpTools {
           + "For 'REST,SOAP,SQL,KAFKA,MOCK': 'JSON,SOAP,POSTGRESQL,PROTO,MOCK'. "
           + "For 'REST,CACHE,MOCK': 'JSON,CAFFEINE,MOCK'. "
           + "For 'REST,LANGCHAIN4JAGENT,LANGCHAIN4JEMBEDDING': 'JSON,OPENAI-MCP,PGVECTOR'. "
-          + "For all backends: 'JSON,SOAP,XML,POSTGRESQL,POSTGRESQL,AVRO,JSON,PROTO,GRPC,MOCK,JSON,JSON,CASSANDRA,MONGODB,JSON,AWSDYNAMODB,JSON,JSON,CAFFEINE'"
+          + "For all 23 backends, in the order of the COMPLETE EXAMPLE: "
+          + "'JSON,SOAP,XML,POSTGRESQL,POSTGRESQL,AVRO,JSON,JSON,JSON,PROTO,GRPC,MOCK,JSON,JSON,JSON,CASSANDRA,MONGODB,AWSDYNAMODB,JSON,"
+          + "JSON,CAFFEINE,OPENAI,PGVECTOR'"
       ) String backendsDetails,
       @ToolArg(description = "Comma-separated operations per backend (same order as backends). "
           + "Use '-' to combine multiple operations. "
