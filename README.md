@@ -15,6 +15,8 @@ It gives you three ways to generate the same project:
 
 No account, no API key, no limits beyond what your machine can handle. Licensed under Apache 2.0.
 
+![The CamelBee Generator web UI: REST, MCP and AWS S3 interfaces wired through the Create and BatchCreate operations to LangChain4j agent, gRPC and AWS SQS backends](docs/images/generator-ui.png)
+
 The generator is itself a CamelBee microservice: Quarkus + Apache Camel, with the REST API
 defined contract-first in [`generator-api.yaml`](src/main/resources/openapi/generator-api.yaml).
 
