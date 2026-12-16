@@ -23,7 +23,7 @@ import org.testcontainers.utility.DockerImageName;
  * mvn verify -Pblack-box-test -Dskip.ui=true
  *
  * # Another image (e.g. the released one), or an already running generator
- * mvn verify -Pblack-box-test -Dskip.ui=true -Dbbtest.image=camelbee/camelbee-generator:4.2.0
+ * mvn verify -Pblack-box-test -Dskip.ui=true -Dbbtest.image=camelbee/camelbee-generator:4.2.1
  * mvn verify -Pblack-box-test -Dskip.ui=true -Dbbtest.url=http://localhost:8090
  * </pre>
  *

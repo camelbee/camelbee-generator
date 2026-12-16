@@ -54,7 +54,7 @@ black-box tests check the same contract; extend them there when the archetype ga
 
 ## Releasing
 
-The generator version equals the archetype version it ships (4.2.0 → archetype 4.2.0).
+The generator version equals the archetype version it ships (4.2.1 → archetype 4.2.1).
 
 1. camelbee `X.Y.Z` is on Maven Central (the generator's parent is `camelbee-quarkus-starter:X.Y.Z`).
 2. camelbee-archetype is tagged `vX.Y.Z` (the image is built from that tag).

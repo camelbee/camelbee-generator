@@ -40,7 +40,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 public class ArchetypeGeneratorProcessor implements Processor {
 
   /** Archetype version used when neither the request nor the configuration pins one. */
-  static final String DEFAULT_ARCHETYPE_VERSION = "4.2.0";
+  static final String DEFAULT_ARCHETYPE_VERSION = "4.2.1";
 
   /** All seven operations - technology-independent, so safe to repeat per entry. */
   private static final String DEFAULT_OPERATIONS = "LSO-CRO-CRB-GEO-REO-UPO-DEO";

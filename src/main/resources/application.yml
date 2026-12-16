@@ -10,10 +10,10 @@ camelbee-generator:
   workspace-dir: ${CAMELBEE_GENERATOR_WORKSPACE_DIR:${java.io.tmpdir}/camelbee-generator}
   archetype:
     # Version used when a request does not set camelbeeVersion.
-    default-version: ${CAMELBEE_GENERATOR_DEFAULT_VERSION:4.2.0}
+    default-version: ${CAMELBEE_GENERATOR_DEFAULT_VERSION:4.2.1}
     # Versions callers may request. Each must be resolvable by Maven: installed in the
     # local repository (mvn install in camelbee-archetype) or available from a remote one.
-    supported-versions: ${CAMELBEE_GENERATOR_SUPPORTED_VERSIONS:4.2.0}
+    supported-versions: ${CAMELBEE_GENERATOR_SUPPORTED_VERSIONS:4.2.1}
     # Each generation forks a Maven JVM that peaks at roughly 800 MB RSS.
     # Raise this on hosts with enough memory.
     max-concurrent: ${CAMELBEE_GENERATOR_MAX_CONCURRENT:2}
@@ -33,6 +33,8 @@ camelbee:
   tracer-enabled: ${CAMELBEE_TRACER_ENABLED:false}
   tracer-max-idle-time: ${CAMELBEE_TRACER_MAX_IDLE_TIME:60000}
   tracer-max-messages-count: ${CAMELBEE_TRACER_MAX_MESSAGES_COUNT:10000}
+  # Characters kept of each traced or logged body; 0 = no limit.
+  tracer-max-body-length: ${CAMELBEE_TRACER_MAX_BODY_LENGTH:100000}
   logging-enabled: ${CAMELBEE_LOGGING_ENABLED:false}
 
 #

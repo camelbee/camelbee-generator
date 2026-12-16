@@ -33,6 +33,29 @@ jobs:
       - name: mvn verify
         run: mvn -B -ntp verify
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+
+      # src/main/webapp/e2e: UI flows in a real browser. Playwright starts the Vite dev server
+      # itself (its dependencies were installed by mvn verify above); no backend is needed.
+      - name: Playwright tests
+        working-directory: src/main/webapp/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            src/main/webapp/e2e/playwright-report
+            src/main/webapp/e2e/test-results
+          if-no-files-found: ignore
+
   docker:
     name: Docker image + black-box tests
     runs-on: ubuntu-latest

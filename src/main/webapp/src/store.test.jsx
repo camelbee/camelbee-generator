@@ -19,7 +19,7 @@ describe('design store', () => {
     expect(result.current.state.interfaces).toEqual([]);
     expect(result.current.state.backends).toEqual([]);
     expect(result.current.state.connections).toEqual({});
-    expect(result.current.state.project.camelbeeVersion).toBe('4.2.0');
+    expect(result.current.state.project.camelbeeVersion).toBe('4.2.1');
   });
 
   it('restores a persisted design when the provider remounts', () => {
