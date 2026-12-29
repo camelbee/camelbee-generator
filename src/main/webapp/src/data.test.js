@@ -98,8 +98,8 @@ describe('archetype catalog', () => {
     expect(embedding?.availableOperations).toHaveLength(7);
   });
 
-  it('offers 4.2.1 as the newest camelbee version', () => {
-    expect(CAMELBEE_VERSIONS[0].version).toBe('4.2.1');
+  it('offers 4.2.2 as the newest camelbee version', () => {
+    expect(CAMELBEE_VERSIONS[0].version).toBe('4.2.2');
   });
 });
 

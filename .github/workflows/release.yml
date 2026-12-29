@@ -2,10 +2,10 @@ name: release
 
 # Publishes camelbee/camelbee-generator to Docker Hub when a version tag is pushed:
 #
-#   git tag v4.2.1 && git push origin v4.2.1
+#   git tag v4.2.2 && git push origin v4.2.2
 #
-# The image is built from the camelbee-archetype tag with the same name (v4.2.1), so tag the
-# archetype first. Tags pushed: 4.2.1, 4.2 and latest, for linux/amd64 and linux/arm64.
+# The image is built from the camelbee-archetype tag with the same name (v4.2.2), so tag the
+# archetype first. Tags pushed: 4.2.2, 4.2 and latest, for linux/amd64 and linux/arm64.
 #
 # Repository secrets required: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (a Docker Hub access token
 # with Read & Write scope on the camelbee namespace).
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish, without the v (e.g. 4.2.1). Builds from camelbee-archetype tag v<version>.'
+        description: 'Version to publish, without the v (e.g. 4.2.2). Builds from camelbee-archetype tag v<version>.'
         required: true
 
 permissions:

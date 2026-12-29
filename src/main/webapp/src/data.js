@@ -390,9 +390,9 @@ export const GITHUB_URL = 'https://github.com/camelbee';
 export const FRAMEWORKS = ['QUARKUS', 'SPRINGBOOT'];
 export const CAMELBEE_VERSIONS = [
   {
-    version: '4.2.1',
+    version: '4.2.2',
     camel: '4.22.2',
-    quarkus: '3.40.2',
+    quarkus: '3.40.2.1',
     springBoot: '4.1.3',
   },
 ];

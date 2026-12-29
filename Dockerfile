@@ -13,7 +13,7 @@
 # ARCHETYPE_VERSION must match the <version> in the archetype's pom.xml. The warm-up step below
 # fails the build if it does not, so a mismatch never ships.
 
-ARG ARCHETYPE_VERSION=4.2.1
+ARG ARCHETYPE_VERSION=4.2.2
 
 # --- 1. Archetype sources --------------------------------------------------------------------
 # Platform-independent stages run on the build machine's own architecture ($BUILDPLATFORM), so a

@@ -10,10 +10,10 @@ camelbee-generator:
   workspace-dir: ${CAMELBEE_GENERATOR_WORKSPACE_DIR:${java.io.tmpdir}/camelbee-generator}
   archetype:
     # Version used when a request does not set camelbeeVersion.
-    default-version: ${CAMELBEE_GENERATOR_DEFAULT_VERSION:4.2.1}
+    default-version: ${CAMELBEE_GENERATOR_DEFAULT_VERSION:4.2.2}
     # Versions callers may request. Each must be resolvable by Maven: installed in the
     # local repository (mvn install in camelbee-archetype) or available from a remote one.
-    supported-versions: ${CAMELBEE_GENERATOR_SUPPORTED_VERSIONS:4.2.1}
+    supported-versions: ${CAMELBEE_GENERATOR_SUPPORTED_VERSIONS:4.2.2}
     # Each generation forks a Maven JVM that peaks at roughly 800 MB RSS.
     # Raise this on hosts with enough memory.
     max-concurrent: ${CAMELBEE_GENERATOR_MAX_CONCURRENT:2}

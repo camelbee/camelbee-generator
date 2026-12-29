@@ -30,7 +30,7 @@ class ArchetypeGeneratorProcessorTest {
   void setUp() {
     processor = new ArchetypeGeneratorProcessor();
     // @ConfigProperty fields are not injected in a plain unit test; mirror the shipped default.
-    processor.supportedVersions = List.of("4.2.1");
+    processor.supportedVersions = List.of("4.2.2");
   }
 
   @Test
@@ -337,25 +337,25 @@ class ArchetypeGeneratorProcessorTest {
   // --- camelbeeVersion parameter ---
 
   @Test
-  @DisplayName("camelbeeVersion defaults to 4.2.1 when null")
+  @DisplayName("camelbeeVersion defaults to 4.2.2 when null")
   void test_CamelbeeVersion_DefaultsToConfiguredDefault_WhenNull() {
     ProjectRequest request = validRequest();
     request.setCamelbeeVersion(null);
 
     List<String> cmd = processor.buildCommand(request);
 
-    assertThat(cmd).contains("-DarchetypeVersion=4.2.1");
+    assertThat(cmd).contains("-DarchetypeVersion=4.2.2");
   }
 
   @Test
   @DisplayName("camelbeeVersion is passed through verbatim when it is a shipped version")
   void test_CamelbeeVersion_PassedThrough_WhenSet() {
     ProjectRequest request = validRequest();
-    request.setCamelbeeVersion("4.2.1");
+    request.setCamelbeeVersion("4.2.2");
 
     List<String> cmd = processor.buildCommand(request);
 
-    assertThat(cmd).contains("-DarchetypeVersion=4.2.1");
+    assertThat(cmd).contains("-DarchetypeVersion=4.2.2");
   }
 
   @ParameterizedTest
@@ -369,7 +369,7 @@ class ArchetypeGeneratorProcessorTest {
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining(camelbeeVersion)
         .hasMessageContaining("is not available")
-        .hasMessageContaining("4.2.1");
+        .hasMessageContaining("4.2.2");
   }
 
   @Test
@@ -415,9 +415,9 @@ class ArchetypeGeneratorProcessorTest {
 
   @ParameterizedTest
   @DisplayName("4.1.0-only technologies are accepted on 4.1.0 and later")
-  @ValueSource(strings = {"4.1.0", "4.2.1", "5.0.0"})
+  @ValueSource(strings = {"4.1.0", "4.2.2", "5.0.0"})
   void test_NewTech_AcceptedOnNewVersion(String version) {
-    processor.supportedVersions = List.of("4.1.0", "4.2.1", "5.0.0");
+    processor.supportedVersions = List.of("4.1.0", "4.2.2", "5.0.0");
     ProjectRequest request = validRequest();
     request.setCamelbeeVersion(version);
     request.setBackends("REST,LANGCHAIN4JAGENT,SFTP");

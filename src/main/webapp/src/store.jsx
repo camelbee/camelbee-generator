@@ -5,7 +5,7 @@ const DesignContext = createContext();
 const initialState = {
   project: {
     framework: 'QUARKUS',
-    camelbeeVersion: '4.2.1',
+    camelbeeVersion: '4.2.2',
     groupId: 'com.example',
     artifactId: 'my-service',
     version: '1.0-SNAPSHOT',

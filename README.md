@@ -27,7 +27,7 @@ defined contract-first in [`generator-api.yaml`](src/main/resources/openapi/gene
 ### Option A — Docker (no local Java or Maven needed)
 
 ```bash
-docker run --rm -p 8090:8090 camelbee/camelbee-generator:4.2.1
+docker run --rm -p 8090:8090 camelbee/camelbee-generator:4.2.2
 ```
 
 Open <http://localhost:8090>. The image (linux/amd64 and linux/arm64) already contains the archetype
@@ -43,7 +43,7 @@ docker build --build-context archetype=../camelbee-archetype -t camelbee-generat
 ```
 
 Build arguments: `ARCHETYPE_REF` (git branch or tag to clone, default `main`) and
-`ARCHETYPE_VERSION` (must match the archetype's `pom.xml` version, default `4.2.1`).
+`ARCHETYPE_VERSION` (must match the archetype's `pom.xml` version, default `4.2.2`).
 
 ### Option B — Kubernetes
 
@@ -145,8 +145,8 @@ All settings are environment variables (or `application.yml` properties).
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8090` | HTTP port |
-| `CAMELBEE_GENERATOR_DEFAULT_VERSION` | `4.2.1` | Archetype version used when a request doesn't set `camelbeeVersion` |
-| `CAMELBEE_GENERATOR_SUPPORTED_VERSIONS` | `4.2.1` | Comma-separated versions callers may request; each must be resolvable by Maven |
+| `CAMELBEE_GENERATOR_DEFAULT_VERSION` | `4.2.2` | Archetype version used when a request doesn't set `camelbeeVersion` |
+| `CAMELBEE_GENERATOR_SUPPORTED_VERSIONS` | `4.2.2` | Comma-separated versions callers may request; each must be resolvable by Maven |
 | `CAMELBEE_GENERATOR_MAX_CONCURRENT` | `2` | Parallel generations. Each forks a Maven JVM (~800 MB peak) |
 | `CAMELBEE_GENERATOR_ACQUIRE_TIMEOUT_SECONDS` | `60` | How long a request waits for a free slot before a `503` |
 | `CAMELBEE_GENERATOR_TIMEOUT_MINUTES` | `10` | Hard limit for one Maven run |
@@ -200,7 +200,7 @@ mvn verify                                    # + UI + integration (needs camelb
 
 docker build --build-context archetype=../camelbee-archetype -t camelbee-generator:local .
 mvn verify -Pblack-box-test -Dskip.ui=true    # black-box against camelbee-generator:local
-#   -Dbbtest.image=camelbee/camelbee-generator:4.2.1   test another image
+#   -Dbbtest.image=camelbee/camelbee-generator:4.2.2   test another image
 #   -Dbbtest.url=http://localhost:8090                 test an already running generator
 
 cd src/main/webapp/e2e && npm install && npm run setup && npm test   # Playwright
