@@ -79,6 +79,8 @@ export const INTERFACE_DEFS = [
   {
     name: 'WEBSOCKET', category: 'API',
     detailGroups: [
+      { label: 'Auth', type: 'checkbox', description: AUTH_DESC('WebSocket'),
+        options: [{ value: 'OAUTH_K', label: 'Enable OAuth2 / Keycloak' }] },
       { label: 'Format', type: 'radio',
         description: 'Payload format for WebSocket messages. WebSockets carry a single format per connection — pick one.',
         options: DATA_FORMATS },
@@ -390,9 +392,9 @@ export const GITHUB_URL = 'https://github.com/camelbee';
 export const FRAMEWORKS = ['QUARKUS', 'SPRINGBOOT'];
 export const CAMELBEE_VERSIONS = [
   {
-    version: '4.2.2',
-    camel: '4.22.2',
-    quarkus: '3.40.2.1',
-    springBoot: '4.1.3',
+    version: '5.0.0',
+    camel: '4.24.0',
+    quarkus: '4.0.2.1',
+    springBoot: '4.2.1',
   },
 ];

@@ -5,8 +5,6 @@ import static io.camelbee.generator.testsupport.GenerationRequests.quarkusRestTo
 import static io.camelbee.generator.testsupport.GenerationRequests.quarkusRestToMockWith;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camelbee.generator.bbtest.BlackBoxTest;
 import io.camelbee.generator.testsupport.GeneratedProject;
 import io.quarkiverse.mcp.server.test.McpAssured;
@@ -19,6 +17,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The Docker image's MCP server at /mcp, used the way an AI assistant uses it.
@@ -68,7 +68,7 @@ class McpGenerateBlackBoxTest extends BlackBoxTest {
         .toolsCall("generateMicroservice", quarkusRestToMock("mcp-bbtest"), response -> {
           assertThat(response.isError()).as("isError").isFalse();
           JsonNode result = readJson(response.content().getFirst().asText().text());
-          byte[] zip = Base64.getDecoder().decode(result.get("zipBase64").asText());
+          byte[] zip = Base64.getDecoder().decode(result.get("zipBase64").asString());
           assertQuarkusRestToMock(GeneratedProject.of(zip), "mcp-bbtest");
         })
         .thenAssertResults();

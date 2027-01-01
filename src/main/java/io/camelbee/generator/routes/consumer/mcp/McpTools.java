@@ -1,6 +1,5 @@
 package io.camelbee.generator.routes.consumer.mcp;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camelbee.generator.model.api.json.ProjectRequest;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
@@ -17,6 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.camel.FluentProducerTemplate;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * MCP (Model Context Protocol) Tools for CamelBee microservice generation.
@@ -153,7 +153,7 @@ public class McpTools {
           + "GRAPHQL (format: GRAPHQL fixed; optional auth: OAUTH_K; ops: all 7), "
           + "GRPC (format: GRPC fixed; ops: all 7), "
           + "MCP (format: MCP fixed; optional auth: OAUTH_K; ops: all 7), "
-          + "WEBSOCKET (format: one of JSON,XML,AVRO,PROTO — single format only; ops: all 7). "
+          + "WEBSOCKET (format: one of JSON,XML,AVRO,PROTO — single format only; optional auth: OAUTH_K; ops: all 7). "
           + "Messaging interfaces (service SUBSCRIBES/CONSUMES from the queue/topic/directory — each message triggers a route): "
           + "FILE (POLLS an input directory for new files; formats: JSON,XML,AVRO,PROTO,CSVJ,CSVX,CSVP,CSVA; ops: CRO,CRB,REO,UPO,DEO), "
           + "FTP (POLLS a remote FTP directory for new files; formats: JSON,XML,AVRO,PROTO,CSVJ,CSVX,CSVP,CSVA; ops: CRO,CRB,REO,UPO,DEO; 4.1.0+), "
@@ -191,7 +191,7 @@ public class McpTools {
           + "REST with auth+formats: 'OAUTH_K-JSON-XML' (OAUTH_K is optional, prepend with -). "
           + "GRAPHQL with auth: 'OAUTH_K-GRAPHQL'. MCP with auth: 'OAUTH_K-MCP'. "
           + "SQL/JPA: 'VENDOR-FORMAT' e.g. 'POSTGRESQL-JSON' or 'MARIADB-AVRO-XML'. "
-          + "WEBSOCKET: single format only e.g. 'JSON' or 'XML'. "
+          + "WEBSOCKET: single format only e.g. 'JSON' or 'XML', with auth 'OAUTH_K-JSON'. "
           + "KAFKA: 'AVRO' or 'AVRO-SCHEMAREGISTRY' (SCHEMAREGISTRY can only be appended when AVRO is selected). "
           + "Examples: "
           + "For 'REST': 'JSON' or 'JSON-XML' or 'OAUTH_K-JSON-XML-AVRO-PROTO'. "

@@ -3,7 +3,7 @@
 # or point an MCP client at http://localhost:8090/mcp.
 services:
   camelbee-generator:
-    image: camelbee/camelbee-generator:4.2.2
+    image: camelbee/camelbee-generator:5.0.0
     # To build the image from this checkout instead of pulling it, uncomment and run
     # `docker compose up --build`. additional_contexts builds against a local archetype checkout.
     # build:

@@ -30,7 +30,7 @@ class ArchetypeGeneratorProcessorTest {
   void setUp() {
     processor = new ArchetypeGeneratorProcessor();
     // @ConfigProperty fields are not injected in a plain unit test; mirror the shipped default.
-    processor.supportedVersions = List.of("4.2.2");
+    processor.supportedVersions = List.of("5.0.0");
   }
 
   @Test
@@ -337,25 +337,25 @@ class ArchetypeGeneratorProcessorTest {
   // --- camelbeeVersion parameter ---
 
   @Test
-  @DisplayName("camelbeeVersion defaults to 4.2.2 when null")
+  @DisplayName("camelbeeVersion defaults to 5.0.0 when null")
   void test_CamelbeeVersion_DefaultsToConfiguredDefault_WhenNull() {
     ProjectRequest request = validRequest();
     request.setCamelbeeVersion(null);
 
     List<String> cmd = processor.buildCommand(request);
 
-    assertThat(cmd).contains("-DarchetypeVersion=4.2.2");
+    assertThat(cmd).contains("-DarchetypeVersion=5.0.0");
   }
 
   @Test
   @DisplayName("camelbeeVersion is passed through verbatim when it is a shipped version")
   void test_CamelbeeVersion_PassedThrough_WhenSet() {
     ProjectRequest request = validRequest();
-    request.setCamelbeeVersion("4.2.2");
+    request.setCamelbeeVersion("5.0.0");
 
     List<String> cmd = processor.buildCommand(request);
 
-    assertThat(cmd).contains("-DarchetypeVersion=4.2.2");
+    assertThat(cmd).contains("-DarchetypeVersion=5.0.0");
   }
 
   @ParameterizedTest
@@ -369,7 +369,7 @@ class ArchetypeGeneratorProcessorTest {
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining(camelbeeVersion)
         .hasMessageContaining("is not available")
-        .hasMessageContaining("4.2.2");
+        .hasMessageContaining("5.0.0");
   }
 
   @Test

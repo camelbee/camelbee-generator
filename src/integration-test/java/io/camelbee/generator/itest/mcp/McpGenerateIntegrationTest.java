@@ -5,8 +5,6 @@ import static io.camelbee.generator.testsupport.GenerationRequests.quarkusRestTo
 import static io.camelbee.generator.testsupport.GenerationRequests.quarkusRestToMockWith;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camelbee.generator.itest.IntegrationTest;
 import io.camelbee.generator.itest.IntegrationTestProfile;
 import io.camelbee.generator.testsupport.GeneratedProject;
@@ -24,6 +22,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The MCP server at /mcp, end to end: tool discovery, a real generation returned as base64, and
@@ -82,10 +82,10 @@ class McpGenerateIntegrationTest extends IntegrationTest {
         .toolsCall("generateMicroservice", quarkusRestToMock("mcp-itest"), response -> {
           assertThat(response.isError()).as("isError").isFalse();
           JsonNode result = readJson(response.content().getFirst().asText().text());
-          assertThat(result.get("filename").asText()).startsWith("mcp-itest");
-          assertThat(result.get("framework").asText()).isEqualTo("QUARKUS");
+          assertThat(result.get("filename").asString()).startsWith("mcp-itest");
+          assertThat(result.get("framework").asString()).isEqualTo("QUARKUS");
 
-          byte[] zip = Base64.getDecoder().decode(result.get("zipBase64").asText());
+          byte[] zip = Base64.getDecoder().decode(result.get("zipBase64").asString());
           assertThat(result.get("size").asInt()).isEqualTo(zip.length);
           assertQuarkusRestToMock(GeneratedProject.of(zip), "mcp-itest");
         })
